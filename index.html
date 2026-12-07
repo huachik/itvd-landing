@@ -10,10 +10,10 @@
   <style>
     :root {
       --bg: #07090f;
-      --surface: rgba(15, 20, 34, 0.66);
-      --surface-hover: rgba(23, 31, 52, 0.82);
-      --border: rgba(255, 255, 255, 0.1);
-      --border-strong: rgba(129, 140, 248, 0.45);
+      --surface: rgba(15, 20, 34, 0.72);
+      --surface-hover: rgba(23, 31, 52, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(129, 140, 248, 0.5);
       --text: #f3f5f9;
       --muted: #9aa4bc;
       --accent-1: #818cf8;
@@ -41,12 +41,11 @@
       min-height: 100vh;
     }
 
-    /* Интерактивный генеративный фон */
     #bg-canvas {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       z-index: 0;
       pointer-events: none;
     }
@@ -74,7 +73,6 @@
       background: var(--accent-2);
     }
 
-    /* Контент поверх canvas */
     .page-layer {
       position: relative;
       z-index: 1;
@@ -85,12 +83,11 @@
       margin: 0 auto;
     }
 
-    /* Навигация */
     header {
       position: sticky;
       top: 16px;
       z-index: 20;
-      margin-top: 16px;
+      padding-top: 16px;
     }
 
     .nav {
@@ -100,7 +97,7 @@
       gap: 16px;
       padding: 12px 20px;
       border-radius: 999px;
-      background: rgba(11, 15, 26, 0.72);
+      background: rgba(11, 15, 26, 0.78);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
     }
@@ -116,16 +113,17 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       display: grid;
       place-items: center;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: #07090f;
       background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+      flex-shrink: 0;
     }
 
     .nav-links {
@@ -178,20 +176,23 @@
 
     .btn-ghost {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       border-color: var(--border);
     }
 
     .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.09);
-      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
     }
 
-    /* Hero */
+    /* Исправленный Hero */
     .hero {
-      padding: 96px 0 72px;
+      padding: 84px 0 68px;
+    }
+
+    .hero-grid {
       display: grid;
-      grid-template-columns: 1.25fr 0.75fr;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
       gap: 32px;
       align-items: center;
     }
@@ -205,15 +206,15 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       color: var(--accent-2);
-      background: rgba(34, 211, 238, 0.08);
+      background: rgba(34, 211, 238, 0.09);
       border: 1px solid rgba(34, 211, 238, 0.25);
       margin-bottom: 20px;
     }
 
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.85rem);
-      line-height: 1.08;
-      letter-spacing: -0.035em;
+      font-size: clamp(2.1rem, 4.8vw, 3.7rem);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
       font-weight: 800;
       margin-bottom: 20px;
     }
@@ -225,10 +226,10 @@
       color: transparent;
     }
 
-    .hero p {
+    .hero-copy p {
       color: var(--muted);
-      font-size: 1.08rem;
-      max-width: 58ch;
+      font-size: 1.05rem;
+      max-width: 56ch;
       margin-bottom: 28px;
     }
 
@@ -244,6 +245,7 @@
       background: var(--surface);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
+      min-width: 0;
     }
 
     .hero-card-title {
@@ -260,18 +262,18 @@
       font-size: 12.5px;
       line-height: 1.65;
       color: #cbd5e1;
-      background: rgba(5, 7, 13, 0.72);
+      background: rgba(5, 7, 13, 0.78);
       padding: 16px;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       overflow-x: auto;
+      white-space: pre;
     }
 
     .code-key { color: var(--accent-2); }
     .code-val { color: #f472b6; }
     .code-num { color: #fbbf24; }
 
-    /* Секции */
     section {
       padding: 64px 0;
     }
@@ -291,21 +293,20 @@
     }
 
     h2 {
-      font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+      font-size: clamp(1.6rem, 3.2vw, 2.35rem);
       letter-spacing: -0.025em;
       font-weight: 700;
     }
 
     .section-desc {
       color: var(--muted);
-      max-width: 62ch;
+      max-width: 64ch;
       margin-top: 8px;
     }
 
-    /* Сетка карточек с подсветкой курсора */
     .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 20px;
     }
 
@@ -326,7 +327,7 @@
       inset: 0;
       background: radial-gradient(
         340px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(129, 140, 248, 0.16),
+        rgba(129, 140, 248, 0.18),
         transparent 65%
       );
       opacity: 0;
@@ -354,7 +355,6 @@
       font-size: 0.95rem;
     }
 
-    /* Интерактивный блок направлений */
     .tabs {
       display: flex;
       flex-wrap: wrap;
@@ -391,7 +391,7 @@
 
     .panel-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
       gap: 24px;
       align-items: center;
     }
@@ -413,7 +413,6 @@
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    /* Панель управления фоном */
     .bg-controls {
       position: fixed;
       right: 18px;
@@ -424,7 +423,7 @@
       gap: 6px;
       padding: 8px;
       border-radius: 14px;
-      background: rgba(10, 14, 25, 0.82);
+      background: rgba(10, 14, 25, 0.88);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
     }
@@ -432,7 +431,7 @@
     .bg-mode-btn {
       padding: 6px 11px;
       border-radius: 9px;
-      border: none;
+      border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
       font-size: 12px;
@@ -442,9 +441,9 @@
     }
 
     .bg-mode-btn.active {
-      background: rgba(129, 140, 248, 0.22);
+      background: rgba(129, 140, 248, 0.24);
       color: var(--text);
-      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-color: rgba(129, 140, 248, 0.5);
     }
 
     footer {
@@ -463,10 +462,13 @@
     }
 
     @media (max-width: 900px) {
-      .hero, .grid-3, .panel-grid {
+      .hero-grid, .grid-3, .panel-grid {
         grid-template-columns: 1fr;
       }
       .nav-links {
+        display: none;
+      }
+      .brand span:last-child {
         display: none;
       }
     }
@@ -490,36 +492,38 @@
             <li><a href="#directions">Направления</a></li>
             <li><a href="#github">GitHub Pages</a></li>
           </ul>
-          <a href="#github" class="btn btn-primary">Репозиторий</a>
+          <a href="#github" class="btn btn-primary">Публикация</a>
         </nav>
       </div>
     </header>
 
     <main>
       <section class="hero">
-        <div class="container" style="display: contents;">
-          <div>
-            <div class="badge">● Генеративный фон + интерактив • Кликни по экрану</div>
-            <h1>
-              Код и визуальная форма в <span class="gradient-text">ИТВД</span>
-            </h1>
-            <p>
-              Учебный и исследовательский проект на стыке веб-разработки, интерфейсов и генеративной графики. Элементы фона задаются параметрами в JavaScript, реагируют на движение курсора и создают волновой импульс при клике.
-            </p>
-            <div class="hero-actions">
-              <a href="#directions" class="btn btn-primary">Смотреть направления</a>
-              <button type="button" class="btn btn-ghost" id="pulse-btn">Запустить импульс</button>
+        <div class="container">
+          <div class="hero-grid">
+            <div class="hero-copy">
+              <div class="badge">● Генеративный фон + интерактив • Кликни по фону</div>
+              <h1>
+                Код и визуальная форма в <span class="gradient-text">ИТВД</span>
+              </h1>
+              <p>
+                Проект на стыке фронтенд-разработки, интерфейсов и генеративной графики. Элементы фона задаются параметрами в JavaScript, реагируют на движение курсора и запускают волновой импульс при клике.
+              </p>
+              <div class="hero-actions">
+                <a href="#directions" class="btn btn-primary">Смотреть направления</a>
+                <button type="button" class="btn btn-ghost" id="pulse-btn">Запустить импульс</button>
+              </div>
             </div>
-          </div>
 
-          <div class="hero-card">
-            <div class="hero-card-title">Параметры генеративного слоя</div>
-            <pre class="code-snippet"><code><span class="code-key">const</span> config = {
+            <div class="hero-card">
+              <div class="hero-card-title">Параметры генеративного слоя</div>
+              <pre class="code-snippet"><code><span class="code-key">const</span> config = {
   nodes: <span class="code-num">64</span>,
   linkDistance: <span class="code-num">145</span>,
   mouseRadius: <span class="code-num">190</span>,
   mode: <span class="code-val">'nodes'</span> | <span class="code-val">'grid'</span> | <span class="code-val">'waves'</span>
 };</code></pre>
+            </div>
           </div>
         </div>
       </section>
@@ -538,19 +542,19 @@
             <article class="card">
               <h3>Генеративные примитивы</h3>
               <p>
-                Узлы, векторы и сетка рассчитываются программно с учётом плотности экрана и соотношения пикселей (DPR).
+                Узлы, сетка и волны рассчитываются программно с учётом размера экрана и плотности пикселей.
               </p>
             </article>
             <article class="card">
               <h3>Реакция на курсор и клик</h3>
               <p>
-                Курсор притягивает ближайшие точки и усиливает связи, а клик запускает расходящуюся волну по холсту.
+                Курсор притягивает ближайшие точки и деформирует линии, а клик запускает расходящуюся волну.
               </p>
             </article>
             <article class="card">
-              <h3>Модульность и чистый код</h3>
+              <h3>Единый файл для старта</h3>
               <p>
-                Логика визуализации вынесена в отдельный класс, поэтому легко добавить новые режимы или темы оформления.
+                Вся разметка, стили и логика собраны в одном <code>index.html</code> — удобно загрузить в GitHub Pages.
               </p>
             </article>
           </div>
@@ -567,7 +571,7 @@
           <div class="tabs" role="tablist">
             <button type="button" class="tab-btn active" data-tab="ui">UI / UX и сетки</button>
             <button type="button" class="tab-btn" data-tab="creative">Креативный код</button>
-            <button type="button" class="tab-btn" data-tab="systems">Архитектура и данные</button>
+            <button type="button" class="tab-btn" data-tab="systems">Архитектура и деплой</button>
           </div>
 
           <div class="panel" id="tab-panel">
@@ -595,9 +599,9 @@
         <div class="container">
           <div class="section-head">
             <span class="section-tag">// Публикация</span>
-            <h2>Подключение к GitHub и GitHub Pages</h2>
+            <h2>Как прикрепить к GitHub</h2>
             <p class="section-desc">
-              Загрузите <code>index.html</code> в публичный репозиторий и включите Pages в настройках ветки <code>main</code> — сайт появится по адресу <code>https://username.github.io/repo-name/</code>.
+              Создайте репозиторий на GitHub, загрузите туда этот <code>index.html</code> и включите <strong>GitHub Pages</strong> в разделе <em>Settings → Pages</em> (ветка <code>main</code>, папка <code>/ (root)</code>). Ссылку вида <code>https://ВАШ_ЛОГИН.github.io/ИМЯ_РЕПОЗИТОРИЯ/</code> можно вставить в описание репозитория.
             </p>
           </div>
         </div>
@@ -607,12 +611,11 @@
     <footer>
       <div class="container footer-row">
         <span>ИТВД • Информационные технологии в дизайне</span>
-        <span>Переключайте режимы фона в правом нижнем углу</span>
+        <span>Режимы фона: Узлы / Сетка / Волны (в правом нижнем углу)</span>
       </div>
     </footer>
   </div>
 
-  <!-- Переключатель режимов фона -->
   <div class="bg-controls" aria-label="Режимы фона">
     <button type="button" class="bg-mode-btn active" data-mode="nodes">Узлы</button>
     <button type="button" class="bg-mode-btn" data-mode="grid">Сетка</button>
@@ -620,7 +623,7 @@
   </div>
 
   <script>
-    // Подсветка карточек при наведении
+    // Подсветка карточек по позиции курсора
     document.querySelectorAll('.card').forEach((card) => {
       card.addEventListener('mousemove', (e) => {
         const rect = card.getBoundingClientRect();
@@ -629,7 +632,7 @@
       });
     });
 
-    // Интерактивные вкладки направлений
+    // Переключение вкладок направлений
     const tabData = {
       ui: {
         title: 'Адаптивные интерфейсы и типографика',
@@ -639,15 +642,15 @@
       },
       creative: {
         title: 'Генеративная графика и интерактив',
-        text: 'Создание динамических фонов, частиц, шейдерных и canvas-сцен, реагирующих на курсор, звук или действия пользователя.',
+        text: 'Создание динамических фонов, частиц, сеток и волновых сцен, реагирующих на курсор и клик пользователя.',
         tags: ['HTML5 Canvas', 'Generative Art', 'Interaction'],
         code: `<span class="code-key">engine</span>: procedural-canvas\n<span class="code-key">input</span>: pointer + click-wave\n<span class="code-key">modes</span>: nodes / grid / waves`
       },
       systems: {
-        title: 'Структура проекта и фронтенд-логика',
-        text: 'Грамотная декомпозиция компонентов, работа с состоянием интерфейса и подготовка проекта к публикации и масштабированию.',
-        tags: ['Architecture', 'Clean Code', 'GitHub Pages'],
-        code: `<span class="code-key">structure</span>: modular-state\n<span class="code-key">deploy</span>: <span class="code-val">GitHub Pages</span>\n<span class="code-key">status</span>: ready`
+        title: 'Структура проекта и публикация',
+        text: 'Чистая разметка, понятная логика без лишних зависимостей и быстрый запуск через GitHub Pages.',
+        tags: ['Frontend', 'Clean Code', 'GitHub Pages'],
+        code: `<span class="code-key">files</span>: index.html + README.md\n<span class="code-key">deploy</span>: <span class="code-val">GitHub Pages</span>\n<span class="code-key">status</span>: ready`
       }
     };
 
@@ -679,7 +682,7 @@
         this.pointer = { x: -9999, y: -9999, active: false };
         this.config = {
           linkDistance: 145,
-          mouseRadius: 190
+          mouseRadius: 195
         };
 
         this.resize();
@@ -691,6 +694,4 @@
         this.dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.width = window.innerWidth;
         this.height = window.innerHeight;
-        this.canvas.width = Math.floor(this.width * this.dpr);
-        this.canvas.height = Math.floor(this.height * this.dpr);
-        this.ctx.setTr
+        this.canvas.width = Math.floor(this.width * this.dp
