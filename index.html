@@ -1,1 +1,696 @@
-# itvd-landing
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИТВД — Информационные технологии в дизайне</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: rgba(15, 20, 34, 0.66);
+      --surface-hover: rgba(23, 31, 52, 0.82);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(129, 140, 248, 0.45);
+      --text: #f3f5f9;
+      --muted: #9aa4bc;
+      --accent-1: #818cf8;
+      --accent-2: #22d3ee;
+      --accent-3: #c084fc;
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Интерактивный генеративный фон */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      width: 46vw;
+      height: 46vw;
+      border-radius: 50%;
+      filter: blur(130px);
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .glow-1 {
+      top: -12vw;
+      left: -10vw;
+      background: var(--accent-1);
+    }
+
+    .glow-2 {
+      bottom: -16vw;
+      right: -10vw;
+      background: var(--accent-2);
+    }
+
+    /* Контент поверх canvas */
+    .page-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      width: min(1140px, 92vw);
+      margin: 0 auto;
+    }
+
+    /* Навигация */
+    header {
+      position: sticky;
+      top: 16px;
+      z-index: 20;
+      margin-top: 16px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(11, 15, 26, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      color: #07090f;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      color: #07090f;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 96px 0 72px;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.85rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      margin-bottom: 20px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, var(--accent-2), var(--accent-1), var(--accent-3));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.08rem;
+      max-width: 58ch;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hero-card {
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+
+    .hero-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .code-snippet {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #cbd5e1;
+      background: rgba(5, 7, 13, 0.72);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+    }
+
+    .code-key { color: var(--accent-2); }
+    .code-val { color: #f472b6; }
+    .code-num { color: #fbbf24; }
+
+    /* Секции */
+    section {
+      padding: 64px 0;
+    }
+
+    .section-head {
+      margin-bottom: 28px;
+    }
+
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent-1);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: clamp(1.6rem, 3.2vw, 2.4rem);
+      letter-spacing: -0.025em;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      color: var(--muted);
+      max-width: 62ch;
+      margin-top: 8px;
+    }
+
+    /* Сетка карточек с подсветкой курсора */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .card {
+      position: relative;
+      padding: 24px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        340px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(129, 140, 248, 0.16),
+        transparent 65%
+      );
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card h3 {
+      font-size: 1.12rem;
+      margin-bottom: 10px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Интерактивный блок направлений */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      color: #07090f;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    .panel {
+      padding: 28px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+
+    .panel-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Панель управления фоном */
+    .bg-controls {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 14px;
+      background: rgba(10, 14, 25, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+    }
+
+    .bg-mode-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .bg-mode-btn.active {
+      background: rgba(129, 140, 248, 0.22);
+      color: var(--text);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+    }
+
+    footer {
+      padding: 40px 0 96px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .footer-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .grid-3, .panel-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <canvas id="bg-canvas"></canvas>
+
+  <div class="page-layer">
+    <header>
+      <div class="container">
+        <nav class="nav">
+          <a href="#" class="brand">
+            <span class="brand-mark">ИТВД</span>
+            <span>Информационные технологии в дизайне</span>
+          </a>
+          <ul class="nav-links">
+            <li><a href="#about">О проекте</a></li>
+            <li><a href="#directions">Направления</a></li>
+            <li><a href="#github">GitHub Pages</a></li>
+          </ul>
+          <a href="#github" class="btn btn-primary">Репозиторий</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container" style="display: contents;">
+          <div>
+            <div class="badge">● Генеративный фон + интерактив • Кликни по экрану</div>
+            <h1>
+              Код и визуальная форма в <span class="gradient-text">ИТВД</span>
+            </h1>
+            <p>
+              Учебный и исследовательский проект на стыке веб-разработки, интерфейсов и генеративной графики. Элементы фона задаются параметрами в JavaScript, реагируют на движение курсора и создают волновой импульс при клике.
+            </p>
+            <div class="hero-actions">
+              <a href="#directions" class="btn btn-primary">Смотреть направления</a>
+              <button type="button" class="btn btn-ghost" id="pulse-btn">Запустить импульс</button>
+            </div>
+          </div>
+
+          <div class="hero-card">
+            <div class="hero-card-title">Параметры генеративного слоя</div>
+            <pre class="code-snippet"><code><span class="code-key">const</span> config = {
+  nodes: <span class="code-num">64</span>,
+  linkDistance: <span class="code-num">145</span>,
+  mouseRadius: <span class="code-num">190</span>,
+  mode: <span class="code-val">'nodes'</span> | <span class="code-val">'grid'</span> | <span class="code-val">'waves'</span>
+};</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-tag">// Концепция</span>
+            <h2>Как устроен проект</h2>
+            <p class="section-desc">
+              Соединяем логику фронтенда, композицию и интерактивное поведение элементов без тяжёлых сторонних библиотек.
+            </p>
+          </div>
+
+          <div class="grid-3">
+            <article class="card">
+              <h3>Генеративные примитивы</h3>
+              <p>
+                Узлы, векторы и сетка рассчитываются программно с учётом плотности экрана и соотношения пикселей (DPR).
+              </p>
+            </article>
+            <article class="card">
+              <h3>Реакция на курсор и клик</h3>
+              <p>
+                Курсор притягивает ближайшие точки и усиливает связи, а клик запускает расходящуюся волну по холсту.
+              </p>
+            </article>
+            <article class="card">
+              <h3>Модульность и чистый код</h3>
+              <p>
+                Логика визуализации вынесена в отдельный класс, поэтому легко добавить новые режимы или темы оформления.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="directions">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-tag">// Практика</span>
+            <h2>Ключевые направления ИТВД</h2>
+          </div>
+
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="ui">UI / UX и сетки</button>
+            <button type="button" class="tab-btn" data-tab="creative">Креативный код</button>
+            <button type="button" class="tab-btn" data-tab="systems">Архитектура и данные</button>
+          </div>
+
+          <div class="panel" id="tab-panel">
+            <div class="panel-grid">
+              <div>
+                <h3 id="panel-title" style="font-size: 1.3rem; margin-bottom: 10px;">Адаптивные интерфейсы и типографика</h3>
+                <p id="panel-text" style="color: var(--muted);">
+                  Проектирование понятных сценариев, визуальной иерархии, контрастности и микроанимаций, которые помогают пользователю ориентироваться в интерфейсе.
+                </p>
+                <div class="tags" id="panel-tags">
+                  <span class="tag">Design Systems</span>
+                  <span class="tag">Typography</span>
+                  <span class="tag">Accessibility</span>
+                </div>
+              </div>
+              <div class="code-snippet" id="panel-code"><code><span class="code-key">layout</span>: fluid-grid
+<span class="code-key">motion</span>: <span class="code-val">60fps GPU + Canvas</span>
+<span class="code-key">focus</span>: clarity &amp; speed</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="github">
+        <div class="container">
+          <div class="section-head">
+            <span class="section-tag">// Публикация</span>
+            <h2>Подключение к GitHub и GitHub Pages</h2>
+            <p class="section-desc">
+              Загрузите <code>index.html</code> в публичный репозиторий и включите Pages в настройках ветки <code>main</code> — сайт появится по адресу <code>https://username.github.io/repo-name/</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-row">
+        <span>ИТВД • Информационные технологии в дизайне</span>
+        <span>Переключайте режимы фона в правом нижнем углу</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Переключатель режимов фона -->
+  <div class="bg-controls" aria-label="Режимы фона">
+    <button type="button" class="bg-mode-btn active" data-mode="nodes">Узлы</button>
+    <button type="button" class="bg-mode-btn" data-mode="grid">Сетка</button>
+    <button type="button" class="bg-mode-btn" data-mode="waves">Волны</button>
+  </div>
+
+  <script>
+    // Подсветка карточек при наведении
+    document.querySelectorAll('.card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      });
+    });
+
+    // Интерактивные вкладки направлений
+    const tabData = {
+      ui: {
+        title: 'Адаптивные интерфейсы и типографика',
+        text: 'Проектирование понятных сценариев, визуальной иерархии, контрастности и микроанимаций, которые помогают пользователю ориентироваться в интерфейсе.',
+        tags: ['Design Systems', 'Typography', 'Accessibility'],
+        code: `<span class="code-key">layout</span>: fluid-grid\n<span class="code-key">motion</span>: <span class="code-val">60fps GPU + Canvas</span>\n<span class="code-key">focus</span>: clarity &amp; speed`
+      },
+      creative: {
+        title: 'Генеративная графика и интерактив',
+        text: 'Создание динамических фонов, частиц, шейдерных и canvas-сцен, реагирующих на курсор, звук или действия пользователя.',
+        tags: ['HTML5 Canvas', 'Generative Art', 'Interaction'],
+        code: `<span class="code-key">engine</span>: procedural-canvas\n<span class="code-key">input</span>: pointer + click-wave\n<span class="code-key">modes</span>: nodes / grid / waves`
+      },
+      systems: {
+        title: 'Структура проекта и фронтенд-логика',
+        text: 'Грамотная декомпозиция компонентов, работа с состоянием интерфейса и подготовка проекта к публикации и масштабированию.',
+        tags: ['Architecture', 'Clean Code', 'GitHub Pages'],
+        code: `<span class="code-key">structure</span>: modular-state\n<span class="code-key">deploy</span>: <span class="code-val">GitHub Pages</span>\n<span class="code-key">status</span>: ready`
+      }
+    };
+
+    const panelTitle = document.getElementById('panel-title');
+    const panelText = document.getElementById('panel-text');
+    const panelTags = document.getElementById('panel-tags');
+    const panelCode = document.getElementById('panel-code');
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const item = tabData[btn.dataset.tab];
+        panelTitle.textContent = item.title;
+        panelText.textContent = item.text;
+        panelTags.innerHTML = item.tags.map((t) => `<span class="tag">${t}</span>`).join('');
+        panelCode.innerHTML = `<code>${item.code}</code>`;
+      });
+    });
+
+    // Генеративный фон на Canvas
+    class GenerativeBackground {
+      constructor(canvas) {
+        this.canvas = canvas;
+        this.ctx = canvas.getContext('2d');
+        this.mode = 'nodes';
+        this.nodes = [];
+        this.pulses = [];
+        this.pointer = { x: -9999, y: -9999, active: false };
+        this.config = {
+          linkDistance: 145,
+          mouseRadius: 190
+        };
+
+        this.resize();
+        this.bindEvents();
+        this.loop();
+      }
+
+      resize() {
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.canvas.width = Math.floor(this.width * this.dpr);
+        this.canvas.height = Math.floor(this.height * this.dpr);
+        this.ctx.setTr
